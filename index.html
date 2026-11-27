@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2747a8">
+<title>Степінь з цілим показником</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Nunito:wght@400;600;800&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+:root{
+  --bg:#eef1f6; --surface:#ffffff; --fg:#1b2333; --muted:#5b6578; --line:#d3d9e4; --grid:#e3eaf5;
+  --ink:#2747a8; --ink-soft:#e6ecfa;
+  --f1:#d4520f; --f1-soft:#fde9dc; --f2:#0a7d6c; --f2-soft:#d9f2ee;
+  --ok:#1f8a4c; --ok-soft:#dff1e6; --bad:#c2312d; --bad-soft:#f9e0de; --gold:#c98a00; --gold-soft:#fbf0d3;
+  --display:"Rubik","Trebuchet MS",sans-serif;
+  --body:"Nunito","Segoe UI",system-ui,sans-serif;
+  --math:"PT Serif","Times New Roman",Georgia,serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11151d; --surface:#1a202b; --fg:#e7ebf3; --muted:#a2acbd; --line:#2e3646; --grid:#242c3a;
+  --ink:#8fa8ff; --ink-soft:#212b45;
+  --f1:#ff9a5c; --f1-soft:#3c2618; --f2:#4fd1bc; --f2-soft:#163632;
+  --ok:#5ccb8b; --ok-soft:#183626; --bad:#ff7d72; --bad-soft:#3e1f1d; --gold:#ffc94d; --gold-soft:#3a2f12; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11151d; --surface:#1a202b; --fg:#e7ebf3; --muted:#a2acbd; --line:#2e3646; --grid:#242c3a;
+  --ink:#8fa8ff; --ink-soft:#212b45;
+  --f1:#ff9a5c; --f1-soft:#3c2618; --f2:#4fd1bc; --f2-soft:#163632;
+  --ok:#5ccb8b; --ok-soft:#183626; --bad:#ff7d72; --bad-soft:#3e1f1d; --gold:#ffc94d; --gold-soft:#3a2f12; color-scheme:dark}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:18px;line-height:1.5;margin:0}
+.wrap{max-width:1000px;margin:0 auto;padding-inline:16px;padding-block:22px 48px}
+header h1{font-family:var(--display);font-weight:700;font-size:clamp(1.45rem,4vw,2.3rem);line-height:1.15;margin:0 0 4px;text-wrap:balance}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 16px}
+.tab{font:inherit;font-weight:800;font-size:1rem;padding:9px 18px;border-radius:999px;border:2px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;display:flex;align-items:center;gap:8px}
+.tab b{font-family:var(--display);font-weight:500;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line);font-size:.9rem}
+.tab[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.tab[aria-selected="true"] b{border-color:var(--surface)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--f1);outline-offset:2px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,26px)}
+h2{font-family:var(--display);font-weight:500;font-size:1.35rem;margin:0 0 14px;text-wrap:balance}
+.h2n{font-family:var(--body);font-weight:600;font-size:.95rem;color:var(--muted)}
+h3{font-family:var(--display);font-weight:500;font-size:1.1rem;margin:0 0 8px}
+.btn{font:inherit;font-weight:800;font-size:1rem;padding:10px 16px;min-height:46px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.btn.main{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.btn.hint{border-color:var(--gold);background:var(--gold-soft)}
+.btn:disabled{opacity:.45;cursor:default}
+.row-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.note{margin-top:12px;color:var(--muted);font-size:.95rem}
+
+/* математика */
+.mx{font-family:var(--math)}
+.mx i{font-style:italic}
+.mx sup{font-size:.7em;vertical-align:.8em;line-height:0}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:2px 3px;line-height:1.3}
+.fr>span{padding:0 4px;white-space:nowrap}
+.fr>span+span{border-top:1.6px solid currentColor}
+.br{display:inline-block;font-size:2.1em;line-height:1;vertical-align:middle;font-weight:400;transform:scaleY(1.12);margin:0 1px;position:relative;top:-.06em}
+sup.hi{font-size:.75em!important;vertical-align:1.7em!important}
+.expr{font-size:1.4rem;margin:6px 0 12px;padding:10px 14px;border-radius:12px;background:var(--ink-soft);display:inline-block;max-width:100%;overflow-x:auto;line-height:2}
+.ttext{font-size:1.1rem;margin:4px 0 6px}
+
+/* пояснення (урок учителя) */
+.lsn{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:18px;align-items:start}
+.lsdots{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px}
+.lsdots i{width:24px;height:10px;border-radius:99px;background:var(--line);cursor:pointer}
+.lsdots i.ok{background:var(--ok)} .lsdots i.cur{background:var(--ink)}
+.board{border:1px solid var(--line);border-radius:14px;padding:12px 16px;min-height:120px;
+  background-color:var(--surface);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:20px 20px}
+.bl{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;padding:4px 0;animation:bin .45s ease}
+.bl .m{font-size:1.35rem;line-height:2.1}
+.bl .cm{font-size:.92rem;font-weight:800;color:var(--f2);margin-left:6px}
+.bl.fin{border-bottom:2px solid var(--ink);margin-bottom:4px}.bl.fin .m{color:var(--ink);font-weight:700}
+.nb{margin-top:10px;padding:10px 12px;border-radius:12px;border:2px solid var(--f2);background:var(--f2-soft)}
+.nb .nbh{font-weight:800;color:var(--f2);font-size:.92rem;display:block}
+.nb .m{font-size:1.25rem;line-height:2}
+.bub{margin:0 0 8px;padding:8px 12px;border-radius:12px;background:var(--bg);border-left:4px solid var(--line);font-size:1.02rem;line-height:1.9}
+.bub.new{border-left-color:var(--ink);background:var(--ink-soft);animation:bin .45s ease}
+.bub .mx{font-size:1.15rem}
+#lsH{font-size:1.2rem;color:var(--ink)}
+.lq{margin-top:14px;padding:10px 12px;border:2px dashed var(--gold);border-radius:14px}
+.lq .qt{margin:0}
+.lq .qt .mx{font-size:1.2rem}
+.lq .opts{grid-template-columns:repeat(3,minmax(0,1fr))}
+.lq .opts button{min-height:50px;padding:8px}
+@keyframes bin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* завдання */
+.progress{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;font-weight:800;color:var(--muted);font-size:.95rem;margin-bottom:8px}
+.dots{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px}
+.dots i{width:22px;height:9px;border-radius:99px;background:var(--line);cursor:pointer}
+.dots i.ok{background:var(--ok)} .dots i.no{background:var(--bad)} .dots i.cur{background:var(--ink)} .dots i.help{background:var(--gold)}
+.task1{max-width:760px}
+.lvl{font-family:var(--body);font-weight:800;font-size:.8rem;padding:3px 10px;border-radius:99px;background:var(--gold-soft);color:var(--fg);border:1px solid var(--gold);vertical-align:middle;margin-left:6px}
+.zosh{display:flex;gap:8px;align-items:flex-start;margin:0 0 10px;padding:7px 10px;border-radius:10px;background:var(--f2-soft);color:var(--fg);font-size:.92rem;font-weight:600;line-height:1.4}
+.zosh b{color:var(--f2)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;max-width:620px}
+.opts button{font:inherit;font-weight:800;font-size:1.05rem;padding:10px 12px;min-height:56px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;text-align:left}
+.opts button .mx{font-size:1.25rem;font-weight:400}
+.opts button[aria-pressed="true"]{border-color:var(--ink);background:var(--ink-soft)}
+.opts button.right{background:var(--ok-soft);border-color:var(--ok)}
+.opts button.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.opts button:disabled{cursor:default;color:var(--fg)}
+.tpl{display:block;font-size:1.4rem;line-height:2.6;margin:4px 0 0}
+.tpl .lb{font-family:var(--body);font-size:1rem;font-weight:800;color:var(--muted);margin-right:4px}
+.tpl input{font-family:var(--body);font-weight:800;font-size:1.05rem;width:2.9em;height:40px;text-align:center;padding:2px;border:2px solid var(--line);border-radius:9px;background:var(--surface);color:var(--fg);vertical-align:middle;caret-color:transparent}
+.tpl sup{vertical-align:.95em;margin-left:2px;font-size:1rem;line-height:1}
+.tpl sup input{width:2.5em;height:32px;font-size:.95rem;vertical-align:baseline}
+.tpl .fr>span{padding:3px 4px}
+.tpl input.act{border-color:var(--ink);box-shadow:0 0 0 3px var(--ink-soft)}
+.tpl input.ok{border-color:var(--ok);background:var(--ok-soft)}
+.tpl input.no{border-color:var(--bad);background:var(--bad-soft)}
+.eqrow.cont{padding-left:18px;margin-top:2px}.eqrow.cont.last .tpl{background:var(--ink-soft);border-radius:10px;padding:0 8px}.midn{margin:6px 0 0;font-size:.88rem}
+.eqrow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:6px 0 4px}.eqrow .expr{margin:0}.eqs{font-size:1.5rem}.eqrow .tpl{margin:0}
+.tv{display:inline-block;min-width:1.2em;padding:0 4px;border-radius:6px;background:var(--gold-soft);font-family:var(--body);font-weight:800;font-size:.9em}
+.kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-width:340px;margin-top:12px}
+.kp button{font:inherit;font-weight:800;font-size:1.3rem;min-height:50px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer;touch-action:manipulation}
+.kp button:active{background:var(--ink-soft);border-color:var(--ink)}
+.kp .w{grid-column:span 2}
+.kp .del{color:var(--bad)}
+.kp .nx{font-size:1rem}
+.steps{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.steps li{padding:8px 12px;border-radius:10px;background:var(--gold-soft);border-left:4px solid var(--gold);font-size:1rem;line-height:2}
+.steps li b{color:var(--gold)}
+.steps .mx{font-size:1.15rem}
+.fb{margin-top:12px;padding:12px 14px;border-radius:12px;font-size:1rem;line-height:1.9}
+.fb.ok{background:var(--ok-soft)} .fb.no{background:var(--bad-soft)} .fb.info{background:var(--gold-soft)}
+.fb .ttl{font-weight:800;display:block;line-height:1.5}
+.fb .mx{font-size:1.15rem}
+.final{text-align:center;padding:10px 0}
+.final .big{font-family:var(--display);font-weight:700;font-size:3rem;line-height:1.1;color:var(--ink)}
+.final p{margin:6px 0}
+
+/* тестування */
+.exbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.exdots{display:flex;flex-wrap:wrap;gap:6px}
+.exdots button{font:inherit;font-weight:800;font-size:.85rem;width:34px;height:34px;border-radius:50%;border:2px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;padding:0}
+.exdots button.ans{background:var(--ink-soft);border-color:var(--ink)}
+.exdots button.okd{background:var(--ok-soft);border-color:var(--ok)}.exdots button.nod{background:var(--bad-soft);border-color:var(--bad)}
+.exdots button.cur{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.rules{margin:0 0 14px;padding-left:1.2em;font-size:.95rem}
+.rules li{margin:4px 0}
+.namebox{display:grid;gap:8px;margin:0 0 14px;max-width:420px}
+.namebox label{font-weight:800;display:grid;gap:4px}
+.namebox input{font:inherit;padding:9px 12px;border:2px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg)}
+.lvhead{font-family:var(--display);font-weight:500;color:var(--f1);font-size:.95rem;margin:0 0 4px}
+.review{display:grid;gap:8px;margin-top:14px;text-align:left}
+.review div{border:2px solid var(--line);border-radius:12px;padding:10px 12px;font-size:.98rem;line-height:2}
+.review div.ok{border-color:var(--ok)} .review div.part{border-color:var(--gold)} .review div.no{border-color:var(--bad)}
+.review b{display:block;line-height:1.5}
+.review .mx{font-size:1.12rem}
+.outw{color:var(--bad);font-weight:800}
+.toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-200px);visibility:hidden;transition:transform .35s;z-index:30;background:var(--gold);color:#1b1400;font-weight:800;padding:10px 18px;border-radius:99px;max-width:calc(100vw - 32px);text-align:center}
+.toast.show{transform:translate(-50%,0);visibility:visible}
+.author{margin:18px 0 0;font-size:.75rem;color:var(--muted);opacity:.6;text-align:left}
+
+@media (max-width:820px){.lsn{grid-template-columns:minmax(0,1fr);gap:10px}}
+@media (max-width:720px){
+  body{font-size:17px}
+  .wrap{padding-block:12px calc(92px + env(safe-area-inset-bottom,0px))}
+  header h1{font-size:1.35rem}
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;
+    padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(0,0,0,.07)}
+  .tab{border:0;border-radius:12px;padding:5px 2px;font-size:.78rem;font-weight:700;flex-direction:column;gap:2px;background:transparent;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;justify-content:center}
+  .tab b{width:30px;height:30px;font-size:1rem}
+  .tab[aria-selected="true"]{background:var(--ink-soft);color:var(--ink)}
+  .tab[aria-selected="true"] b{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+  .panel{margin-top:12px;padding:16px 12px;border-radius:16px}
+  h2{font-size:1.2rem}
+  .expr{font-size:1.25rem;padding:8px 10px}
+  .bl .m{font-size:1.2rem}
+  .opts{grid-template-columns:1fr 1fr}
+  .lq .opts{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .row-btns .btn{flex:1 1 auto}
+  .tpl{font-size:1.25rem}
+  .kp{max-width:none}
+  .bub{font-size:.98rem}
+}
+@media (prefers-reduced-motion:reduce){.bub.new,.bl{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1>Степінь з цілим показником та його властивості</h1></header>
+
+  <nav class="tabs" role="tablist" aria-label="Розділи тренажера">
+    <button class="tab" role="tab" id="t-th" aria-controls="p-th" aria-selected="true"><b>1</b>Пояснення</button>
+    <button class="tab" role="tab" id="t-tr" aria-controls="p-tr" aria-selected="false"><b>2</b>Тренування</button>
+    <button class="tab" role="tab" id="t-ex" aria-controls="p-ex" aria-selected="false"><b>3</b>Тестування</button>
+  </nav>
+
+  <section class="panel" id="p-th" role="tabpanel" aria-labelledby="t-th">
+    <h2>Пояснення <span class="h2n" id="lsNum"></span></h2>
+    <div class="lsdots" id="lsDots"></div>
+    <div class="lsn">
+      <div>
+        <div class="board" id="lsBoard"></div>
+        <div id="lsNb"></div>
+      </div>
+      <div>
+        <h3 id="lsH"></h3>
+        <div id="lsP"></div>
+        <div class="row-btns"><button class="btn" id="lsPrev">← Назад</button><button class="btn main" id="lsNext">Далі ▶</button></div>
+        <div id="lsQ"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="p-tr" role="tabpanel" aria-labelledby="t-tr" hidden>
+    <h2>Тренування <span class="h2n">(12 завдань; «Крок» — підказка)</span></h2>
+    <div id="tr"></div>
+  </section>
+
+  <section class="panel" id="p-ex" role="tabpanel" aria-labelledby="t-ex" hidden>
+    <h2>Тестування <span class="h2n">(20 завдань, оцінка з 12)</span></h2>
+    <div id="ex"></div>
+  </section>
+  <p class="author">© Сидорчук Н.В.</p>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+/* Куди надсилати результати тестування. Якщо SHEET_URL заповнено — результат іде в Google Таблицю (аркуш = назва тренажера),
+   а копію на пошту надсилає скрипт таблиці. Якщо SHEET_URL порожній — результат іде на пошту через FormSubmit.co. */
+const TEACHER_EMAIL='snv.teacher@gmail.com';
+const SHEET_URL='https://script.google.com/macros/s/AKfycbze1NGMMujD03c8T5qd3b3QARFbema0fyC4_Ypn615L7og_-gpq0YaF-ZvbSLh3safM/exec';
+const SHEET_TOKEN='7b3f9c21e5a84d06';
+const TITLE='Степінь з цілим показником';
+const KEY='st8-';
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b)[a,b]=[b,a%b];return a};
+function plural(n,f1,f2,f5){const m=Math.abs(n)%100,k=m%10;if(m>10&&m<20)return f5;if(k===1)return f1;if(k>=2&&k<=4)return f2;return f5}
+const baly=n=>n+' '+plural(n,'бал','бали','балів');
+const fn=n=>(n<0?'−':'')+String(Math.abs(Math.round(n*10000)/10000)).replace('.',',');
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LAB=['А','Б','В','Г'];
+
+/* ---------- запис математики: дроби лише з горизонтальною рискою ---------- */
+const MI=s=>String(s).replace(/-/g,'−').replace(/[a-z]/g,'<i>$&</i>').replace(/\^(−?(?:\d+|<i>[a-z]<\/i>)|\{\d+\})/g,'<sup>$1</sup>');
+const F=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const fr=(n,d)=>F(MI(n),MI(d));
+const P=x=>`<span class="br">(</span>${x}<span class="br">)</span>`;
+const PW=(x,n)=>`${P(x)}<sup class="hi">${String(n).replace(/-/g,'−')}</sup>`;
+const MX=h=>`<span class="mx">${h}</span>`;
+const mi=s=>MX(MI(s));
+const pw=(L,e)=>e===1?L:L+'^'+e;
+const I=(l,a)=>({l,a});
+const sumE=(a,b)=>MX(MI('a')+`<sup>${a}</sup> · `+MI('a')+`<sup>${b}</sup> = `+MI('a')+`<sup>${a}+${b}</sup>`);
+const LS=['a','b','c','m','x','y','p','n'];
+const PAIRS=[['a','b'],['x','y'],['m','n'],['p','c'],['a','c'],['x','b']];
+/* число з комою і пробілами між розрядами: 45000 → 45 000 */
+const big=n=>{const s=String(n);return s.length<5?s:s.replace(/\B(?=(\d{3})+(?!\d))/g,' ')};
+const pm=e=>e<0?'('+fn(e)+')':String(e);   /* показник у дужках, якщо від'ємний: 3 − (−2) */
+
+/* ---------- генератори завдань (у кожного виду кілька варіантів) ---------- */
+const GEN={};
+/* 1. нульовий і від'ємний показник */
+GEN.zn=[
+  ()=>{const b=pick([rnd(2,19),rnd(2,19),-rnd(2,9),0.5]),bs=b===0.5?'0,5':b<0?`(${b})`:String(b),bv=fn(b);
+    const opts0=['1','0',bv,b<0?String(-b):'−1'],opts=shuffle(opts0.map(String));
+    return{title:'Нульовий показник',text:'Обчисліть:',ex:mi(bs+'^0'),opts:opts.map(o=>MX(o)),ans:opts.indexOf('1'),
+      steps:['Будь-яке число (крім нуля) у нульовому степені дорівнює <b>1</b>: '+mi('a^0 = 1')+'.','Відповідь: '+mi(bs+'^0 = 1')],sol:mi(bs+'^0 = 1')}},
+  ()=>{const [k,n]=pick([[2,3],[2,4],[2,5],[3,2],[3,3],[4,2],[5,2],[5,3],[10,2],[10,3]]),v=k**n;
+    const right=MX(F(1,v)),opts0=[right,MX('−'+v),MX('−'+k*n),MX(F(1,k*n))],opts=shuffle(opts0);
+    return{title:'Від\'ємний показник',text:'Обчисліть:',ex:mi(`${k}^-${n}`),opts,ans:opts.indexOf(right),
+      steps:['Від\'ємний показник означає дріб: '+MX(MI('a^-n')+' = '+F(1,MI('a^n')))+'. Мінус у показнику <b>не робить</b> число від\'ємним!',
+        'Тому '+MX(MI(`${k}^-${n}`)+' = '+F(1,MI(`${k}^${n}`))+' = '+F(1,v))+'.'],sol:MX(MI(`${k}^-${n}`)+' = '+F(1,v))}},
+  ()=>{const [k,n]=pick([[2,2],[2,3],[2,4],[3,2],[3,3],[4,2],[4,3],[5,2],[6,2],[7,2],[10,2]]),v=k**n;
+    return{title:'Від\'ємний показник',text:'Обчисліть (відповідь — дріб):',ex:mi(`${k}^-${n}`),tpl:F('{0}','{1}'),inputs:[I('чисельник',1),I('знаменник',v)],
+      steps:['Від\'ємний показник означає дріб: '+MX(MI('a^-n')+' = '+F(1,MI('a^n')))+'.',
+        'Маємо '+MX(F(1,MI(`${k}^${n}`)))+'. Обчислюємо знаменник: '+mi(`${k}^${n} = ${Array(n).fill(k).join(' · ')} = ${v}`)+'.','Відповідь: '+MX(F(1,v))]}}];
+/* 2. дріб у від'ємному степені */
+GEN.fr=[
+  ()=>{const [k,n]=pick([[2,2],[2,3],[2,4],[3,2],[3,3],[4,2],[5,2],[10,2]]),v=k**n;
+    return{title:'Дріб у від\'ємному степені',text:'Обчисліть:',ex:MX(PW(F(1,k),-n)),tpl:'{0}',inputs:[I('відповідь',v)],
+      mid:[[MI(`${k}^{0}`),[n]]],steps:['Від\'ємний показник «перевертає» дріб, а показник стає додатним: '+MX(PW(F(1,k),-n)+' = '+MI(`${k}^${n}`))+'.',
+        'Обчислюємо: '+mi(`${k}^${n} = ${Array(n).fill(k).join(' · ')} = ${v}`)+'.','Відповідь: '+MX(v)]}},
+  ()=>{let p,q;do{p=rnd(2,5);q=rnd(2,7)}while(p===q||gcd(p,q)>1);const n=pick([1,2,2]);
+    return{title:'Дріб у від\'ємному степені',text:'Обчисліть (відповідь — дріб):',ex:MX(PW(F(p,q),-n)),tpl:F('{0}','{1}'),inputs:[I('чисельник',q**n),I('знаменник',p**n)],
+      mid:n>1?[[PW(F('{0}','{1}'),n),[q,p]]]:null,steps:['Перевертаємо дріб, показник стає додатним: '+MX(PW(F(p,q),-n)+' = '+(n===1?F(q,p):PW(F(q,p),n)))+'.',
+        n===1?'Степінь 1 нічого не змінює.':'Підносимо до квадрата чисельник і знаменник: '+MX(F(MI(`${q}^2`),MI(`${p}^2`))+' = '+F(q*q,p*p))+'.','Відповідь: '+MX(F(q**n,p**n))]}}];
+/* 3. множення степенів */
+GEN.mul=[
+  ()=>{const L=pick(LS);let m,n;do{m=rnd(2,9);n=rnd(2,9)}while(m===n);
+    return{title:'Множення степенів',text:'Спростіть:',ex:mi(`${L}^${m} · ${L}^${n}`),tpl:MI(`${L}^{0}`),inputs:[I('показник',m+n)],
+      steps:['При множенні степенів з однаковою основою показники <b>додаємо</b>: '+sumE('<i>m</i>','<i>n</i>')+'.',
+        `${m} + ${n} = ${m+n}.`,'Відповідь: '+mi(`${L}^${m+n}`)]}},
+  ()=>{const L=pick(LS),n=rnd(3,9);
+    return{title:'Множення степенів',text:'Спростіть:',ex:mi(`${L} · ${L}^${n}`),tpl:MI(`${L}^{0}`),inputs:[I('показник',n+1)],
+      steps:['Буква без показника — це степінь з показником 1: '+mi(`${L} = ${L}^1`)+'.','Показники додаємо: '+`1 + ${n} = ${n+1}.`,'Відповідь: '+mi(`${L}^${n+1}`)]}},
+  ()=>{const L=pick(LS),m=rnd(2,5),n=rnd(2,5),k=rnd(2,4);
+    return{title:'Множення степенів',text:'Спростіть:',ex:mi(`${L}^${m} · ${L}^${n} · ${L}^${k}`),tpl:MI(`${L}^{0}`),inputs:[I('показник',m+n+k)],
+      steps:['Основа однакова — показники <b>додаємо</b>.',`${m} + ${n} + ${k} = ${m+n+k}.`,'Відповідь: '+mi(`${L}^${m+n+k}`)]}}];
+/* 4. ділення степенів */
+GEN.div=[
+  ()=>{const L=pick(LS),n=rnd(2,6),m=n+rnd(2,7);
+    return{title:'Ділення степенів',text:'Спростіть:',ex:mi(`${L}^${m} : ${L}^${n}`),tpl:MI(`${L}^{0}`),inputs:[I('показник',m-n)],
+      steps:['При діленні степенів з однаковою основою показники <b>віднімаємо</b>: від показника діленого віднімаємо показник дільника.',`${m} − ${n} = ${m-n}.`,'Відповідь: '+mi(`${L}^${m-n}`)]}},
+  ()=>{const L=pick(LS),n=rnd(2,5),m=n+rnd(2,6);
+    return{title:'Ділення степенів',text:'Спростіть:',ex:MX(fr(`${L}^${m}`,`${L}^${n}`)),tpl:MI(`${L}^{0}`),inputs:[I('показник',m-n)],
+      steps:['Риска дробу — це ділення: '+MX(fr(`${L}^${m}`,`${L}^${n}`)+' = '+MI(`${L}^${m} : ${L}^${n}`))+'.','Показники віднімаємо: '+`${m} − ${n} = ${m-n}.`,'Відповідь: '+mi(`${L}^${m-n}`)]}},
+  ()=>{const L=pick(LS),m=rnd(4,10);
+    return{title:'Ділення степенів',text:'Спростіть:',ex:mi(`${L}^${m} : ${L}`),tpl:MI(`${L}^{0}`),inputs:[I('показник',m-1)],
+      steps:['Дільник '+mi(L)+' — це '+mi(`${L}^1`)+'.','Показники віднімаємо: '+`${m} − 1 = ${m-1}.`,'Відповідь: '+mi(`${L}^${m-1}`)]}}];
+/* 5. степінь степеня */
+GEN.pp=[
+  ()=>{const L=pick(LS);let m,n;do{m=rnd(2,6);n=rnd(2,5)}while(m*n>30);
+    return{title:'Степінь степеня',text:'Спростіть:',ex:mi(`(${L}^${m})^${n}`),tpl:MI(`${L}^{0}`),inputs:[I('показник',m*n)],
+      steps:['При піднесенні степеня до степеня показники <b>множимо</b>: '+MX(MI('(a^m)')+'<sup><i>n</i></sup> = '+MI('a')+'<sup><i>m</i>·<i>n</i></sup>')+'.',`${m} · ${n} = ${m*n}.`,'Відповідь: '+mi(`${L}^${m*n}`)]}},
+  ()=>{const L=pick(LS),m=pick([2,3,4]),n=rnd(2,5);
+    return{title:'Степінь степеня',text:`Запишіть ${mi(`${L}^${m*n}`)} як степінь степеня з основою ${mi(`${L}^${m}`)}:`,ex:mi(`${L}^${m*n}`),tpl:MI(`(${L}^${m})^{0}`),inputs:[I('показник',n)],
+      steps:['Показники множимо: '+MX(MI(`(${L}^${m})`)+'<sup>★</sup> = '+MI(`${L}^${m*n}`))+', тобто '+`${m} · ★ = ${m*n}.`,`★ = ${m*n} : ${m} = ${n}.`,'Відповідь: '+mi(`(${L}^${m})^${n}`)]}}];
+/* 6. обчислення числових виразів */
+GEN.num=[
+  ()=>{const [k,r]=pick([[2,2],[2,3],[3,2],[3,3],[5,2],[5,3],[10,2],[4,2]]),m=rnd(2,5),n=m+r;
+    return{title:'Обчислення',text:'Обчисліть:',ex:mi(`${k}^-${m} · ${k}^${n}`),tpl:'{0}',inputs:[I('відповідь',k**r)],
+      mid:[[MI(`${k}^{0}`),[r]]],steps:['Основа однакова — показники додаємо: '+mi(`${k}^-${m} · ${k}^${n} = ${k}^-${m}+${n}`).replace(/<sup>−(\d+)<\/sup>\+(\d+)/,'<sup>−$1+$2</sup>')+'.',
+        `−${m} + ${n} = ${r}, отже маємо ${mi(`${k}^${r}`)}.`,'Обчислюємо: '+mi(`${k}^${r} = ${k**r}`)+'.']}},
+  ()=>{const [k,r]=pick([[2,2],[2,3],[3,2],[3,3],[5,2],[10,2]]),n=rnd(3,6),m=n-r;
+    return{title:'Обчислення',text:'Обчисліть:',ex:mi(`${k}^${m===0?'0':'-'+m} : ${k}^-${n}`),tpl:'{0}',inputs:[I('відповідь',k**r)],
+      mid:[[MI(`${k}^{0}`),[r]]],steps:['Основа однакова — показники віднімаємо. Обережно з мінусами!',`${m===0?'0':'−'+m} − (−${n}) = ${m===0?'0':'−'+m} + ${n} = ${r}, отже маємо ${mi(`${k}^${r}`)}.`,'Обчислюємо: '+mi(`${k}^${r} = ${k**r}`)+'.']}},
+  ()=>{const [k,r]=pick([[2,2],[2,3],[3,2],[4,2],[5,2],[10,2],[10,3]]),m=rnd(2,5),n=m+r;
+    return{title:'Обчислення',text:'Обчисліть (відповідь — дріб):',ex:mi(`${k}^${m} · ${k}^-${n}`),tpl:F('{0}','{1}'),inputs:[I('чисельник',1),I('знаменник',k**r)],
+      mid:[[MI(`${k}^{0}`),[-r]]],steps:['Показники додаємо: '+`${m} + (−${n}) = −${r}, маємо ${mi(`${k}^-${r}`)}.`,'Від\'ємний показник — це дріб: '+MX(MI(`${k}^-${r}`)+' = '+F(1,MI(`${k}^${r}`))+' = '+F(1,k**r))+'.']}}];
+/* 7. дії зі степенями з від'ємними показниками */
+GEN.neg=[
+  ()=>{const L=pick(LS),m=rnd(2,6),n=m+rnd(2,6);
+    return{title:'Від\'ємні показники',text:'Спростіть:',ex:mi(`${L}^-${m} · ${L}^${n}`),tpl:MI(`${L}^{0}`),inputs:[I('показник',n-m)],
+      steps:['Множимо — показники додаємо: '+`−${m} + ${n} = ${n-m}.`,'Відповідь: '+mi(`${L}^${n-m}`)]}},
+  ()=>{const L=pick(LS),m=rnd(2,6),n=rnd(2,5);
+    return{title:'Від\'ємні показники',text:'Спростіть:',ex:mi(`${L}^${m} : ${L}^-${n}`),tpl:MI(`${L}^{0}`),inputs:[I('показник',m+n)],
+      steps:['Ділимо — показники віднімаємо: '+`${m} − (−${n}).`,'Мінус на мінус дає плюс: '+`${m} − (−${n}) = ${m} + ${n} = ${m+n}.`,'Відповідь: '+mi(`${L}^${m+n}`)]}},
+  ()=>{const L=pick(LS),m=rnd(2,4),n=rnd(2,4);
+    return{title:'Від\'ємні показники',text:'Спростіть (показник буде від\'ємний):',ex:mi(`(${L}^-${m})^${n}`),tpl:MI(`${L}^{0}`),inputs:[I('показник',-m*n)],
+      steps:['Степінь степеня — показники множимо: '+`−${m} · ${n} = −${m*n}.`,'Мінус пиши кнопкою «−».','Відповідь: '+mi(`${L}^-${m*n}`)]}},
+  ()=>{const L=pick(LS),m=rnd(2,5),n=m+rnd(1,4);
+    return{title:'Від\'ємні показники',text:'Спростіть (показник буде від\'ємний):',ex:mi(`${L}^${m} · ${L}^-${n}`),tpl:MI(`${L}^{0}`),inputs:[I('показник',m-n)],
+      steps:['Множимо — показники додаємо: '+`${m} + (−${n}) = ${m-n}.`,'Мінус пиши кнопкою «−».','Відповідь: '+mi(`${L}^${m-n}`)]}}];
+/* 9. спрощення виразу, рівень 2 */
+GEN.simp=[
+  ()=>{const L=pick(LS),m=rnd(2,6),n=rnd(2,6),k=rnd(2,m+n-2);
+    return{title:'Спрощення виразу',text:'Спростіть:',ex:mi(`${L}^${m} · ${L}^${n} : ${L}^${k}`),tpl:MI(`${L}^{0}`),inputs:[I('показник',m+n-k)],
+      mid:[[MI(`${L}^{0} : ${L}^${k}`),[m+n]]],steps:['Дії виконуємо по черзі зліва направо.','Множення: '+mi(`${L}^${m} · ${L}^${n} = ${L}^${m+n}`)+' (показники додаємо).','Ділення: '+mi(`${L}^${m+n} : ${L}^${k} = ${L}^${m+n-k}`)+' (показники віднімаємо).']}},
+  ()=>{const L=pick(LS),m=rnd(2,4),n=rnd(2,3),k=rnd(1,m*n-2);
+    return{title:'Спрощення виразу',text:'Спростіть:',ex:mi(`(${L}^${m})^${n} : ${pw(L,k)}`),tpl:MI(`${L}^{0}`),inputs:[I('показник',m*n-k)],
+      mid:[[MI(`${L}^{0} : ${pw(L,k)}`),[m*n]]],steps:['Спочатку степінь степеня: '+mi(`(${L}^${m})^${n} = ${L}^${m*n}`)+' (показники множимо).','Ділення: '+mi(`${L}^${m*n} : ${pw(L,k)} = ${L}^${m*n-k}`)+' (показники віднімаємо: '+`${m*n} − ${k}).`]}},
+  ()=>{const L=pick(LS),a=rnd(2,5),b=rnd(2,4),m=rnd(2,6),n=rnd(2,6);
+    return{title:'Спрощення виразу',text:'Спростіть:',ex:mi(`${a}${L}^${m} · ${b}${L}^${n}`),tpl:MI(`{0}${L}^{1}`),inputs:[I('число',a*b),I('показник',m+n)],
+      steps:['Числа множимо з числами, степені — зі степенями: '+mi(`${a} · ${b} · ${L}^${m} · ${L}^${n}`)+'.',`${a} · ${b} = ${a*b};  показники додаємо: ${m} + ${n} = ${m+n}.`,'Відповідь: '+mi(`${a*b}${L}^${m+n}`)]}},
+  ()=>{const L=pick(LS),a=rnd(2,5),b=rnd(2,4),m=rnd(2,5),n=m+rnd(2,5);
+    return{title:'Спрощення виразу',text:'Спростіть:',ex:mi(`${a}${L}^-${m} · ${b}${L}^${n}`),tpl:MI(`{0}${L}^{1}`),inputs:[I('число',a*b),I('показник',n-m)],
+      steps:['Числа множимо з числами, степені — зі степенями.',`${a} · ${b} = ${a*b};  показники додаємо: −${m} + ${n} = ${n-m}.`,'Відповідь: '+mi(`${a*b}${L}^${n-m}`)]}},
+  ()=>{const L=pick(LS),q=rnd(2,4),k=rnd(2,5),n=rnd(2,5),m=n+rnd(2,5);
+    return{title:'Спрощення виразу',text:'Спростіть:',ex:MX(fr(`${k*q}${L}^${m}`,`${q}${L}^${n}`)),tpl:MI(`{0}${L}^{1}`),inputs:[I('число',k),I('показник',m-n)],
+      steps:['Число ділимо на число, степінь — на степінь.',`${k*q} : ${q} = ${k};  показники віднімаємо: ${m} − ${n} = ${m-n}.`,'Відповідь: '+mi(`${k}${L}^${m-n}`)]}},
+  ()=>{const [A,B]=pick(PAIRS),a2=rnd(1,3),a1=a2+rnd(2,4),b1=rnd(1,3),b2=b1+rnd(2,4);
+    return{title:'Спрощення виразу',text:'Спростіть:',ex:mi(`${A}^${a1}${B}^-${b1} · ${A}^-${a2}${B}^${b2}`),tpl:MI(`${A}^{0}${B}^{1}`),inputs:[I('показник '+A,a1-a2),I('показник '+B,b2-b1)],
+      steps:['Множимо степені з однаковою основою окремо: '+mi(`${A}^${a1} · ${A}^-${a2}`)+' і '+mi(`${B}^-${b1} · ${B}^${b2}`)+'.',`Показники ${A}: ${a1} + (−${a2}) = ${a1-a2};  показники ${B}: −${b1} + ${b2} = ${b2-b1}.`,'Відповідь: '+mi(`${A}^${a1-a2}${B}^${b2-b1}`)]}},
+  ()=>{const L=pick(LS),m=rnd(2,3),n=rnd(2,3);
+    return{title:'Спрощення виразу',text:'Спростіть:',ex:mi(`(${pw(L,m)})^2 · (${pw(L,n)})^3`),tpl:MI(`${L}^{0}`),inputs:[I('показник',2*m+3*n)],
+      mid:[[MI(`${L}^{0} · ${L}^{1}`),[2*m,3*n]]],steps:['Спочатку кожен степінь степеня: '+mi(`(${pw(L,m)})^2 = ${L}^${2*m}`)+',  '+mi(`(${pw(L,n)})^3 = ${L}^${3*n}`)+'.','Множення: показники додаємо: '+`${2*m} + ${3*n} = ${2*m+3*n}.`,'Відповідь: '+mi(`${L}^${2*m+3*n}`)]}}];
+/* 10. степінь добутку */
+GEN.prod=[
+  ()=>{const L=pick(LS),[k,n]=pick([[2,2],[2,3],[3,2],[3,3],[4,2],[5,2]]),m=rnd(2,4);
+    return{title:'Степінь добутку',text:'Піднесіть до степеня:',ex:mi(`(${k}${L}^${m})^${n}`),tpl:MI(`{0}${L}^{1}`),inputs:[I('число',k**n),I('показник',m*n)],
+      steps:['До степеня підносимо <b>кожен</b> множник: '+mi(`(${k}${L}^${m})^${n} = ${k}^${n} · (${L}^${m})^${n}`)+'.',
+        `Число: ${mi(`${k}^${n} = ${k**n}`)}. Степінь степеня — показники множимо: ${m} · ${n} = ${m*n}.`,'Відповідь: '+mi(`${k**n}${L}^${m*n}`)]}},
+  ()=>{const [A,B]=pick(PAIRS),m=rnd(2,4),p=rnd(1,3),n=rnd(2,3);
+    return{title:'Степінь добутку',text:'Піднесіть до степеня:',ex:mi(`(${pw(A,m)}${pw(B,p)})^${n}`),tpl:MI(`${A}^{0}${B}^{1}`),inputs:[I('показник '+A,m*n),I('показник '+B,p*n)],
+      steps:['До степеня підносимо кожен множник: '+mi(`(${pw(A,m)})^${n} · `+(p>1?`(${pw(B,p)})^${n}`:`${B}^${n}`))+'.',`Показники множимо: ${m} · ${n} = ${m*n},  ${p} · ${n} = ${p*n}.`,'Відповідь: '+mi(`${A}^${m*n}${B}^${p*n}`)]}},
+  ()=>{const L=pick(LS),k=rnd(2,5),m=rnd(2,4);
+    return{title:'Степінь добутку',text:'Піднесіть до степеня:',ex:mi(`(-${k}${L}^${m})^2`),tpl:MI(`{0}${L}^{1}`),inputs:[I('число',k*k),I('показник',2*m)],
+      steps:['Степінь <b>парний</b> — мінус зникає: '+mi(`(-${k})^2 = ${k*k}`)+'.',`Показники множимо: ${m} · 2 = ${2*m}.`,'Відповідь: '+mi(`${k*k}${L}^${2*m}`)]}}];
+/* 11. спрощення виразу, рівень 3 */
+GEN.comb=[
+  ()=>{const L=pick(LS),m=rnd(2,3),n=rnd(2,3),k=rnd(2,5);
+    return{title:'Спрощення виразу',text:'Спростіть:',ex:mi(`(${L}^${m})^${n} · ${L}^${k}`),tpl:MI(`${L}^{0}`),inputs:[I('показник',m*n+k)],
+      mid:[[MI(`${L}^{0} · ${L}^${k}`),[m*n]]],steps:['Спочатку степінь степеня: '+mi(`(${L}^${m})^${n} = ${L}^${m*n}`)+'.','Потім множення: '+mi(`${L}^${m*n} · ${L}^${k}`)+', показники додаємо: '+`${m*n} + ${k} = ${m*n+k}.`,'Відповідь: '+mi(`${L}^${m*n+k}`)]}},
+  ()=>{const L=pick(LS),m=rnd(2,3),n=rnd(2,3),k=m*n+rnd(2,4);
+    return{title:'Спрощення виразу',text:'Спростіть:',ex:mi(`(${L}^-${m})^${n} · ${L}^${k}`),tpl:MI(`${L}^{0}`),inputs:[I('показник',k-m*n)],
+      mid:[[MI(`${L}^{0} · ${L}^${k}`),[-m*n]]],steps:['Спочатку степінь степеня: '+mi(`(${L}^-${m})^${n} = ${L}^-${m*n}`)+'.','Потім множення, показники додаємо: '+`−${m*n} + ${k} = ${k-m*n}.`,'Відповідь: '+mi(`${L}^${k-m*n}`)]}},
+  ()=>{const L=pick(LS),k=rnd(2,4),m=rnd(2,4),j=rnd(1,2*m-2);
+    return{title:'Спрощення виразу',text:'Спростіть:',ex:mi(`(${k}${L}^${m})^2 · ${L}^-${j}`),tpl:MI(`{0}${L}^{1}`),inputs:[I('число',k*k),I('показник',2*m-j)],
+      mid:[[MI(`{0}${L}^{1} · ${L}^-${j}`),[k*k,2*m]]],steps:['Степінь добутку: '+mi(`(${k}${L}^${m})^2 = ${k*k}${L}^${2*m}`)+'.','Множимо степені, показники додаємо: '+`${2*m} + (−${j}) = ${2*m-j}.`,'Відповідь: '+mi(`${k*k}${pw(L,2*m-j)}`)]}},
+  ()=>{const L=pick(LS),m=rnd(3,6),n=rnd(2,5),k=rnd(2,m+n-2);
+    return{title:'Спрощення виразу',text:'Спростіть:',ex:MX(fr(`${L}^${m} · ${L}^${n}`,`${L}^${k}`)),tpl:MI(`${L}^{0}`),inputs:[I('показник',m+n-k)],
+      mid:[[F(MI(`${L}^{0}`),MI(`${L}^${k}`)),[m+n]]],steps:['Чисельник: '+mi(`${L}^${m} · ${L}^${n} = ${L}^${m+n}`)+' (показники додаємо).','Ділимо: '+`${m+n} − ${k} = ${m+n-k}.`,'Відповідь: '+mi(`${L}^${m+n-k}`)]}}];
+
+/* 12. запис з додатними показниками (рівень 3) */
+const POS='Спростіть і запишіть з додатними показниками:';
+const POSST='Від\'ємний показник прибираємо за формулою '+MX(MI('a^-n')+' = '+F(1,MI('a^n')))+'.';
+GEN.pos=[
+  ()=>{const L=pick(LS),m=rnd(2,5),n=m+rnd(2,4);
+    return{title:'Додатні показники',text:POS,ex:mi(`${L}^${m} · ${L}^-${n}`),tpl:F('{0}',MI(`${L}^{1}`)),inputs:[I('чисельник',1),I('показник',n-m)],
+      mid:[[MI(`${L}^{0}`),[m-n]]],steps:['Показники додаємо: '+`${m} + (−${n}) = −${n-m}, маємо ${mi(`${L}^-${n-m}`)}.`,POSST,'Відповідь: '+MX(F(1,MI(`${L}^${n-m}`)))]}},
+  ()=>{const L=pick(LS),a=rnd(2,5),b=rnd(2,4),n=rnd(2,4),m=n+rnd(2,4);
+    return{title:'Додатні показники',text:POS,ex:mi(`${a}${L}^-${m} · ${b}${L}^${n}`),tpl:F('{0}',MI(`${L}^{1}`)),inputs:[I('чисельник',a*b),I('показник',m-n)],
+      mid:[[MI(`{0}${L}^{1}`),[a*b,n-m]]],steps:[`Числа: ${a} · ${b} = ${a*b}. Показники: −${m} + ${n} = −${m-n}. Маємо ${mi(`${a*b}${L}^-${m-n}`)}.`,POSST+' Число лишається в чисельнику.','Відповідь: '+MX(F(a*b,MI(`${L}^${m-n}`)))]}},
+  ()=>{const L=pick(LS),k=rnd(2,5),m=rnd(2,4);
+    return{title:'Додатні показники',text:POS,ex:mi(`(${k}${L}^-${m})^2`),tpl:F('{0}',MI(`${L}^{1}`)),inputs:[I('чисельник',k*k),I('показник',2*m)],
+      mid:[[MI(`{0}${L}^{1}`),[k*k,-2*m]]],steps:['До квадрата підносимо кожен множник: '+mi(`${k}^2 = ${k*k}`)+',  '+mi(`(${L}^-${m})^2 = ${L}^-${2*m}`)+'.',POSST,'Відповідь: '+MX(F(k*k,MI(`${L}^${2*m}`)))]}},
+  ()=>{const L=pick(LS),m=rnd(2,3),n=rnd(2,3),k=rnd(1,m*n-2);
+    return{title:'Додатні показники',text:POS,ex:mi(`(${L}^-${m})^${n} · ${pw(L,k)}`),tpl:F('{0}',MI(`${L}^{1}`)),inputs:[I('чисельник',1),I('показник',m*n-k)],
+      mid:[[MI(`${L}^{0} · ${pw(L,k)}`),[-m*n]],[MI(`${L}^{0}`),[k-m*n]]],steps:['Степінь степеня: '+mi(`(${L}^-${m})^${n} = ${L}^-${m*n}`)+'.','Множення: '+`−${m*n} + ${k} = −${m*n-k}, маємо ${mi(`${L}^-${m*n-k}`)}.`,POSST+' Відповідь: '+MX(F(1,MI(`${L}^${m*n-k}`)))]}},
+  ()=>{const [A,B]=pick(PAIRS),q=rnd(1,3),m=q+rnd(2,4),r=rnd(1,3),p=r+rnd(2,4);
+    return{title:'Додатні показники',text:POS,ex:mi(`${A}^${m}${B}^-${p} · ${A}^-${q}${pw(B,r)}`),tpl:F(MI(`${A}^{0}`),MI(`${B}^{1}`)),inputs:[I('показник '+A,m-q),I('показник '+B,p-r)],
+      mid:[[MI(`${A}^{0}${B}^{1}`),[m-q,r-p]]],steps:[`Показники ${A}: ${m} + (−${q}) = ${m-q}.  Показники ${B}: −${p} + ${r} = −${p-r}.`,'Маємо '+mi(`${A}^${m-q}${B}^-${p-r}`)+'. '+POSST,'Відповідь: '+MX(F(MI(`${A}^${m-q}`),MI(`${B}^${p-r}`)))]}},
+  ()=>{const L=pick(LS),b=rnd(2,4),k=rnd(2,5),m=rnd(2,4),n=m+rnd(2,4);
+    return{title:'Додатні показники',text:POS,ex:MX(fr(`${k*b}${L}^${m}`,`${b}${L}^${n}`)),tpl:F('{0}',MI(`${L}^{1}`)),inputs:[I('чисельник',k),I('показник',n-m)],
+      mid:[[MI(`{0}${L}^{1}`),[k,m-n]]],steps:[`Числа: ${k*b} : ${b} = ${k}. Показники: ${m} − ${n} = −${n-m}. Маємо ${mi(`${k}${L}^-${n-m}`)}.`,POSST,'Відповідь: '+MX(F(k,MI(`${L}^${n-m}`)))]}}];
+/* 13. різні основи, які зводяться до спільної (рівень 3) */
+const BASES={2:[2,4,8,16],3:[3,9,27],5:[5,25]};
+function baseTask(asPow){for(let g=0;g<500;g++){
+    const p=pick([2,2,3,3,5]),arr=BASES[p],a1=rnd(2,arr.length),a2=rnd(1,arr.length),frac=Math.random()<.3;
+    if(a1===a2)continue;
+    const e1=pick([-3,-2,-1,2,3]),e2=pick([-4,-3,-2,-1,1,2,3,4]),mul=Math.random()<.55;
+    if(e1>0&&e2>0&&!frac)continue;
+    const x1=(frac?-a1:a1)*e1,x2=a2*e2,r=mul?x1+x2:x1-x2;
+    if(asPow){if(r<2||r>12)continue}else{if(r===0||r===1||(r>0&&p**r>32)||(r<0&&p**(-r)>25))continue}
+    const X=p**a1,Y=p**a2,t1=frac?PW(F(1,X),e1):MI(`${X}^${e1}`),t2=e2===1?String(Y):MI(`${Y}^${e2}`),op=mul?' · ':' : ';
+    const s1=frac?MX(F(1,X)+' = '+MI(`${p}^-${a1}`)):mi(`${X} = ${p}^${a1}`);
+    const st=[`Зводимо до основи ${p}: `+s1+(a2>1?',  '+mi(`${Y} = ${p}^${a2}`):'')+'.',
+      'Степінь степеня (показники множимо): '+mi(`${p}^${x1}`)+op+mi(`${p}^${x2}`)+'.',
+      `Показники ${mul?'додаємо':'віднімаємо'}: ${fn(x1)} ${mul?'+':'−'} ${pm(x2)} = ${fn(r)}, маємо `+mi(`${p}^${r}`)+'.'];
+    const r1=MI(`(${p}^{0})^${e1}`)+op+(a2===1?(e2===1?String(p):MI(`${p}^${e2}`)):(e2===1?MI(`${p}^{1}`):MI(`(${p}^{1})^${e2}`))),m1=[r1,a2===1?[frac?-a1:a1]:[frac?-a1:a1,a2]],m2=[MI(`${p}^{0}`)+op+MI(`${p}^{1}`),[x1,x2]],m3=[MI(`${p}^{0}`),[r]];
+    if(asPow)return{title:'Спільна основа',text:`Запишіть у вигляді степеня з основою ${p}:`,ex:MX(t1+op+t2),tpl:MI(`${p}^{0}`),inputs:[I('показник',r)],mid:[m1,m2],steps:st};
+    if(r>0)return{title:'Спільна основа',text:'Обчисліть:',ex:MX(t1+op+t2),tpl:'{0}',inputs:[I('відповідь',p**r)],mid:[m1,m2,m3],steps:st.concat(['Обчислюємо: '+mi(`${p}^${r} = ${p**r}`)+'.'])};
+    return{title:'Спільна основа',text:'Обчисліть (відповідь — дріб):',ex:MX(t1+op+t2),tpl:F('{0}','{1}'),inputs:[I('чисельник',1),I('знаменник',p**-r)],mid:[m1,m2,m3],
+      steps:st.concat([MX(MI(`${p}^${r}`)+' = '+(r===-1?'':F(1,MI(`${p}^${-r}`))+' = ')+F(1,p**-r))+'.'])}}}
+GEN.base=[()=>baseTask(true),()=>baseTask(false)];
+
+const TYP={zn:'Нульовий і від\'ємний показник',fr:'Дріб у від\'ємному степені',mul:'Множення степенів',div:'Ділення степенів',pp:'Степінь степеня',
+  num:'Обчислення',neg:'Від\'ємні показники',prod:'Степінь добутку',simp:'Спрощення виразу',pos:'Додатні показники',base:'Спільна основа',comb:'Спрощення виразу'};
+/* [вид, бали, рівень] — однаково для тренування і тестування */
+const EXPLAN=[['zn',1,1],['zn',1,1],['mul',1,1],['mul',1,1],['div',1,1],['div',1,1],['pp',1,1],['pp',1,1],['fr',1,2],['num',1,2],['num',1,2],['simp',1,2],['simp',1,2],['prod',1,2],['pos',1,3],['pos',1,3],['comb',1,3],['comb',1,3],['base',1,3],['base',1,3]];
+const EXN=EXPLAN.length,EXZ=6;
+const PLAN=[['zn',1,1],['mul',1,1],['div',1,1],['pp',1,1],['fr',1,2],['num',1,2],['simp',1,2],['prod',1,2],['pos',1,3],['pos',1,3],['base',1,3],['base',1,3]];
+const TRV={};
+const fillT=(tpl,f)=>tpl.replace(/\{(\d+)\}/g,(m,i)=>f(+i));
+function make(type,avoid,pts,level){const arr=GEN[type],av=[].concat(avoid??[]),free=arr.map((_,k)=>k).filter(k=>!av.includes(k)),v=pick(free.length?free:arr.map((_,k)=>k));
+  const t=arr[v]();Object.assign(t,{type,v,pts:pts||1,level});
+  if(t.mid){const rows=t.mid;t.mid=[];rows.forEach(([tp,vals])=>{const base=t.inputs.length;t.mid.push(tp.replace(/\{(\d+)\}/g,(m,i)=>'{'+(base+ +i)+'}'));vals.forEach(x=>t.inputs.push({l:'проміжний крок',a:x,mid:true}))})}
+  if(!t.sol)t.sol=MX(fillT(t.tpl,i=>fn(t.inputs[i].a)));
+  return Object.assign(t,{hintN:0,wrong:0,solved:false,shown:false,sel:null,vals:t.inputs?t.inputs.map(()=>''):null,marks:null,fb:''})}
+
+/* ---------- вкладки ---------- */
+const tabs=[...document.querySelectorAll('.tab')];
+function openTab(t){tabs.forEach(x=>{const on=x===t;x.setAttribute('aria-selected',on);$(x.getAttribute('aria-controls')).hidden=!on});window.scrollTo(0,0);
+  try{localStorage.setItem(KEY+'tab',t.id)}catch(e){}}
+tabs.forEach(t=>t.addEventListener('click',()=>openTab(t)));
+let toastT;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2300)}
+
+/* ---------- 1. пояснення: урок по кроках ---------- */
+const B_=(m,c)=>[m,c||''];
+const LES=[
+  {h:'Степінь з натуральним показником',
+    b:[B_(mi('2^5 = 2 · 2 · 2 · 2 · 2 = 32'),''),B_(mi('3^4 = 81'),''),B_(mi('10^3 = 1000'),'')],
+    nb:mi('a^n = a · a · … · a')+'  (<i>n</i> множників);  <i>a</i> — основа, <i>n</i> — показник',
+    p:['Формула: '+mi('a^n = a · a · … · a')+' (<i>n</i> множників).','Приклади: '+mi('2^5 = 32')+',  '+mi('3^4 = 81')+',  '+mi('10^3 = 1000')+'.']},
+  {h:'Нульовий показник',
+    b:[B_(mi('7^0 = 1'),''),B_(mi('(-5)^0 = 1'),''),B_(MX(PW(F(2,3),0)+' = 1'),'')],
+    nb:mi('a^0 = 1')+'  (<i>a</i> ≠ 0)',
+    p:['Формула: '+mi('a^0 = 1')+' (<i>a</i> ≠ 0).','Приклади: '+mi('7^0 = 1')+',  '+mi('(-5)^0 = 1')+',  '+MX(PW(F(2,3),0)+' = 1')+'.']},
+  {h:'Від\'ємний показник',
+    b:[B_(mi('2^-3')+MX(' = '+F(1,MI('2^3'))+' = '+F(1,8)),''),B_(mi('3^-2')+MX(' = '+F(1,MI('3^2'))+' = '+F(1,9)),''),B_(mi('10^-1')+MX(' = '+F(1,10)),'')],
+    nb:MX(MI('a^-n')+' = '+F(1,MI('a^n'))),
+    p:['Формула: '+MX(MI('a^-n')+' = '+F(1,MI('a^n')))+'.','Приклади: '+mi('2^-3')+MX(' = '+F(1,8))+',  '+mi('3^-2')+MX(' = '+F(1,9))+'.','Увага: '+mi('3^-2')+' — це '+MX(F(1,9))+', а не −9.']},
+  {h:'Дріб у від\'ємному степені',
+    b:[B_(MX(PW(F(1,2),-3)+' = '+MI('2^3')+' = 8'),''),B_(MX(PW(F(2,3),-2)+' = '+PW(F(3,2),2)+' = '+F(9,4)),'')],
+    nb:MX(PW(F(MI('a'),MI('b')),'-<i>n</i>')+' = '+PW(F(MI('b'),MI('a')),'<i>n</i>')),
+    p:['Формула: '+MX(PW(F(MI('a'),MI('b')),'-<i>n</i>')+' = '+PW(F(MI('b'),MI('a')),'<i>n</i>'))+' — дріб перевертаємо, показник стає додатним.','Приклади: '+MX(PW(F(1,2),-3)+' = '+MI('2^3')+' = 8')+',  '+MX(PW(F(2,3),-2)+' = '+F(9,4))+'.']},
+  {h:'Множення степенів',
+    b:[B_(mi('a^3 · a^4 = a^7'),'3 + 4 = 7'),B_(mi('x^-4 · x^9 = x^5'),'−4 + 9 = 5'),B_(mi('b · b^6 = b^7'),'1 + 6 = 7')],
+    nb:sumE('<i>m</i>','<i>n</i>')+'  — показники додаємо',
+    p:['Формула: '+sumE('<i>m</i>','<i>n</i>')+'.','Приклади: '+mi('a^3 · a^4 = a^7')+',  '+mi('x^-4 · x^9 = x^5')+',  '+mi('b · b^6 = b^7')+'.']},
+  {h:'Ділення степенів',
+    b:[B_(mi('a^7 : a^3 = a^4'),'7 − 3 = 4'),B_(MX(fr('b^9','b^2')+' = '+MI('b^7')),'9 − 2 = 7'),B_(mi('y^3 : y^-2 = y^5'),'3 − (−2) = 5')],
+    nb:MX(MI('a')+'<sup><i>m</i></sup> : '+MI('a')+'<sup><i>n</i></sup> = '+MI('a')+'<sup><i>m</i>−<i>n</i></sup>')+'  — показники віднімаємо',
+    p:['Формула: '+MX(MI('a')+'<sup><i>m</i></sup> : '+MI('a')+'<sup><i>n</i></sup> = '+MI('a')+'<sup><i>m</i>−<i>n</i></sup>')+'.','Приклади: '+mi('a^7 : a^3 = a^4')+',  '+MX(fr('b^9','b^2')+' = '+MI('b^7'))+',  '+mi('y^3 : y^-2 = y^5')+'.']},
+  {h:'Степінь степеня',
+    b:[B_(mi('(a^3)^4 = a^12'),'3 · 4 = 12'),B_(mi('(b^-2)^3 = b^-6'),'−2 · 3 = −6')],
+    nb:MX(MI('(a')+'<sup><i>m</i></sup>)<sup><i>n</i></sup> = '+MI('a')+'<sup><i>m</i>·<i>n</i></sup>')+'  — показники множимо',
+    p:['Формула: '+MX(MI('(a')+'<sup><i>m</i></sup>)<sup><i>n</i></sup> = '+MI('a')+'<sup><i>m</i>·<i>n</i></sup>')+'.','Приклади: '+mi('(a^3)^4 = a^12')+',  '+mi('(b^-2)^3 = b^-6')+'.']},
+  {h:'Степінь добутку',
+    b:[B_(mi('(2a^2)^3 = 8a^6'),'2³ = 8,  2 · 3 = 6'),B_(mi('(-3x)^2 = 9x^2'),''),B_(mi('(a^2b)^3 = a^6b^3'),'')],
+    nb:mi('(ab)^n = a^n b^n'),
+    p:['Формула: '+mi('(ab)^n = a^n b^n')+'.','Приклади: '+mi('(2a^2)^3 = 8a^6')+',  '+mi('(-3x)^2 = 9x^2')+',  '+mi('(a^2b)^3 = a^6b^3')+'.']},
+  {h:'Обчислення значень',
+    b:[B_(mi('5^-3 · 5^5 = 5^2 = 25'),''),B_(mi('3^-4 : 3^-6 = 3^2 = 9'),''),B_(mi('2^3 · 2^-5 = 2^-2')+MX(' = '+F(1,4)),'')],
+    nb:'Спочатку дії з показниками, потім обчислюємо',
+    p:['Приклади: '+mi('5^-3 · 5^5 = 5^2 = 25')+',  '+mi('3^-4 : 3^-6 = 3^2 = 9')+'.',mi('2^3 · 2^-5 = 2^-2')+MX(' = '+F(1,4))+'.']},
+  {h:'Запис з додатними показниками',
+    b:[B_(mi('a^2 · a^-5 = a^-3')+MX(' = '+F(1,MI('a^3'))),''),B_(mi('6x^-4')+MX(' = '+F(6,MI('x^4'))),''),B_(mi('a^3b^-2')+MX(' = '+F(MI('a^3'),MI('b^2'))),'')],
+    nb:MX(MI('a^-n')+' = '+F(1,MI('a^n'))),
+    p:['Формула: '+MX(MI('a^-n')+' = '+F(1,MI('a^n')))+'. Степінь з від\'ємним показником переносимо в знаменник.','Приклади: '+mi('a^2 · a^-5 = a^-3')+MX(' = '+F(1,MI('a^3')))+',  '+mi('6x^-4')+MX(' = '+F(6,MI('x^4')))+',  '+mi('a^3b^-2')+MX(' = '+F(MI('a^3'),MI('b^2')))+'.']},
+  {h:'Зведення до спільної основи',
+    b:[B_(mi('4^3 · 2^-4 = (2^2)^3 · 2^-4'),'4 = 2²'),B_(mi('= 2^6 · 2^-4 = 2^2 = 4'),''),B_(mi('27^2 : 9^3 = 3^6 : 3^6 = 1'),'27 = 3³, 9 = 3²')],
+    nb:mi('4 = 2^2, 8 = 2^3, 16 = 2^4, 9 = 3^2, 27 = 3^3, 25 = 5^2'),
+    p:['Формула: '+mi('4 = 2^2,  8 = 2^3,  9 = 3^2,  27 = 3^3,  25 = 5^2')+'. Різні основи записуємо як степені однієї основи.','Приклади: '+mi('4^3 · 2^-4 = 2^6 · 2^-4 = 2^2 = 4')+',  '+mi('27^2 : 9^3 = 3^6 : 3^6 = 1')+'.']},
+  {h:'Усі формули',
+    b:[B_(mi('a^0 = 1'),''),B_(MX(MI('a^-n')+' = '+F(1,MI('a^n'))),''),B_(sumE('<i>m</i>','<i>n</i>'),''),
+      B_(MX(MI('a')+'<sup><i>m</i></sup> : '+MI('a')+'<sup><i>n</i></sup> = '+MI('a')+'<sup><i>m</i>−<i>n</i></sup>'),''),B_(MX(MI('(a')+'<sup><i>m</i></sup>)<sup><i>n</i></sup> = '+MI('a')+'<sup><i>m</i>·<i>n</i></sup>'),''),B_(mi('(ab)^n = a^n b^n'),'')],
+    nb:'Перепиши всі формули в зошит.',
+    p:['Усі формули разом.','Далі — <b>Тренування</b>: розв\'язуй у зошиті, відповідь вводь у клітинки.']}
+];
+const LS_={i:0,st:0,ans:{}};
+function lsDraw(){const L=LES[LS_.i],last=LS_.i===LES.length-1,full=LS_.st>=L.p.length-1,hasF=L.p[0].startsWith('Формула'),BL=hasF?[[L.nb.split('  ')[0].replace(/,$/,''),'формула',1]].concat(L.b):L.b,nB=BL.length,shown=hasF&&LS_.st===0?1:Math.max(1,Math.round((LS_.st+1)/L.p.length*nB));
+  $('lsDots').innerHTML=LES.map((x,j)=>`<i class="${j===LS_.i?'cur':j<LS_.i?'ok':''}" title="${x.h.replace(/"/g,'')}"></i>`).join('');
+  $('lsNum').textContent=`(крок ${LS_.i+1} з ${LES.length})`;
+  $('lsH').textContent=L.h;
+  $('lsBoard').innerHTML=BL.slice(0,full?nB:shown).map(l=>`<div class="bl${l[2]?' fin':''}"><span class="m">${l[0]}</span>${l[1]?`<span class="cm">${l[1]}</span>`:''}</div>`).join('');
+  $('lsNb').innerHTML=full?`<div class="nb"><span class="nbh">📓 Запиши в зошит</span><span class="m mx">${L.nb}</span></div>`:'';
+  $('lsP').innerHTML=L.p.slice(0,LS_.st+1).map((x,j)=>`<p class="bub${j===LS_.st?' new':''}">${x}</p>`).join('');
+  $('lsQ').innerHTML='';
+  $('lsPrev').disabled=LS_.i===0&&LS_.st===0;
+  $('lsNext').textContent=full?(last?'До тренування →':'Наступний крок →'):'Далі ▶';
+  $('lsDots').querySelectorAll('i').forEach((d,j)=>d.onclick=()=>{LS_.i=j;LS_.st=0;lsDraw()})}
+$('lsNext').onclick=()=>{const L=LES[LS_.i];if(LS_.st<L.p.length-1){LS_.st++;lsDraw();return}
+  if(LS_.i===LES.length-1){openTab($('t-tr'));return}LS_.i++;LS_.st=0;lsDraw();if(window.innerWidth<=820)window.scrollTo(0,0)};
+$('lsPrev').onclick=()=>{if(LS_.st>0)LS_.st--;else if(LS_.i>0){LS_.i--;LS_.st=LES[LS_.i].p.length-1}lsDraw()};
+lsDraw();
+
+/* ---------- відповіді: шаблон + своя клавіатура (цифри, мінус, кома) ---------- */
+const num=s=>{s=String(s).replace(/\s/g,'').replace(/[−–—]/g,'-').replace(',','.');return s===''||s==='-'||s==='.'?NaN:Number(s)};
+const KP=`<div class="kp" aria-label="клавіатура">${['7','8','9','⌫','4','5','6','−','1','2','3','→','0',','].map(k=>`<button type="button" data-k="${k}" class="${k==='0'?'w':k==='⌫'?'del':k==='→'?'nx':''}" aria-label="${k==='⌫'?'стерти':k==='→'?'наступна клітинка':k==='−'?'мінус':k===','?'кома':k}">${k}</button>`).join('')}</div>`;
+function tplHTML(t,pref,kp){const inp=i=>`<input id="${pref}i${i}" inputmode="none" readonly autocomplete="off" aria-label="${t.inputs[i].l}">`,rows=(t.mid||[]).concat([t.tpl]);
+  return `<div class="eqrow"><div class="expr mx">${t.ex}</div><span class="eqs mx">=</span><div class="in tpl mx">${fillT(rows[0],inp)}</div></div>`+
+    rows.slice(1).map((r,j)=>`<div class="eqrow cont${j===rows.length-2?' last':''}"><span class="eqs mx">=</span><div class="in tpl mx">${fillT(r,inp)}</div></div>`).join('')+
+    (rows.length>1&&kp?'<p class="note midn">Спрощуй поступово: проміжні рядки можна заповнювати, оцінюється лише останній рядок.</p>':'')+(kp?KP:'')}
+function bindKP(box,after){const ins=[...box.querySelectorAll('.in input')];if(!ins.length)return;
+  let act=null;const setAct=el=>{act=el;ins.forEach(i=>i.classList.toggle('act',i===el))};
+  ins.forEach(i=>{i.addEventListener('click',()=>setAct(i))});setAct(ins.find(i=>i.value==='')||ins[0]);
+  box.querySelectorAll('.kp [data-k]').forEach(b=>{b.addEventListener('mousedown',e=>e.preventDefault());b.onclick=()=>{if(!act||act.dataset.lock)return;const k=b.dataset.k;let v=act.value.replace(/[−–—]/g,'-');
+    if(k==='→'){setAct(ins[(ins.indexOf(act)+1)%ins.length]);return}
+    if(k==='⌫')v=v.slice(0,-1);else if(k==='−')v=v.startsWith('-')?v.slice(1):'-'+v;
+    else if(k===','){if(v.includes(','))return;v=(v===''||v==='-')?v+'0,':v+','}
+    else{if(v.replace(/[-,]/g,'').length>=4)return;v=v.replace(/^(-?)0$/,'$1')+k}
+    act.value=v.replace('-','−');act.classList.remove('ok','no');if(after)after()}})}
+function choiceHTML(t,locked,reveal){return `<div class="opts">${t.opts.map((o,i)=>{const cl=(reveal&&i===t.ans)?'right':(i===t.wrongSel||(reveal&&i===t.sel&&i!==t.ans))?'wrong':'';
+  return `<button data-c="${i}" aria-pressed="${t.sel===i}" class="${cl}" ${locked?'disabled':''}>${LAB[i]}. ${o}</button>`}).join('')}</div>`}
+function judge(t){if(t.inputs){const m=t.inputs.map((x,i)=>x.mid&&String(t.vals[i]).trim()===''?null:Math.abs(num(t.vals[i])-x.a)<1e-9),f=m.filter((_,i)=>!t.inputs[i].mid);return{ok:f.every(Boolean),marks:m,got:f.filter(Boolean).length}}
+  return{ok:t.sel===t.ans}}
+const ready=t=>t.inputs?t.vals.some((v,i)=>!t.inputs[i].mid&&v.trim()!==''):t.sel!==null;
+function answerShow(t){if(t.inputs){t.vals=t.inputs.map(x=>fn(x.a));t.marks=t.inputs.map(()=>'ok')}if(t.opts)t.sel=t.ans}
+const ZOSH='<div class="zosh"><span>📓</span><span><b>У зошит:</b> запиши номер, умову і розв\'язання, потім введи відповідь.</span></div>';
+function taskHTML(t,pref,locked,badge,extra,no){
+  const body=t.inputs?tplHTML(t,pref,!locked):choiceHTML(t,locked,locked);
+  return `<div class="task1"><h3>${no?no+'. ':''}${t.title}${badge?` <span class="lvl">${badge}</span>`:''}</h3>${!locked&&t.zosh?ZOSH:''}<p class="ttext">${t.text}</p>${t.inputs?'':`<div class="expr mx">${t.ex}</div>`}${body}${extra||''}</div>`}
+function bindTask(box,t,pref,locked,redraw){
+  if(t.inputs){const save=()=>{t.vals=t.inputs.map((_,i)=>$(pref+'i'+i).value);t.fb='';t.marks=null};
+    t.inputs.forEach((_,i)=>{const el=$(pref+'i'+i);el.value=t.vals[i];if(t.marks&&t.marks[i]!==null&&t.marks[i]!==undefined)el.classList.add(t.marks[i]===true||t.marks[i]==='ok'?'ok':'no');if(locked)el.dataset.lock=1});
+    if(!locked)bindKP(box,()=>{save();if(t.onChange)t.onChange()})}
+  if(locked)return;
+  if(t.opts)box.querySelectorAll('.opts [data-c]').forEach(b=>b.onclick=()=>{t.sel=+b.dataset.c;t.wrongSel=null;t.fb='';redraw()})}
+
+/* ---------- 2. тренування ---------- */
+let TR;
+function trNew(){const u={};TR={tasks:PLAN.map(([y,p,lv])=>{const t=make(y,u[y],p,lv);t.zosh=lv===3;(u[y]=u[y]||[]).push(t.v);return t}),i:0};Object.assign(TRV,u);drawTR()}
+function drawTR(){const box=$('tr');if(TR.i>=TR.tasks.length)return drawTRend();
+  const t=TR.tasks[TR.i];
+  const dots=TR.tasks.map((x,i)=>`<i class="${i===TR.i?'cur':x.solved?(x.shown?'no':x.help?'help':'ok'):''}" title="Завдання ${i+1}"></i>`).join('');
+  const steps=t.hintN?`<ol class="steps">${t.steps.slice(0,t.hintN).map((s,i)=>`<li><b>Крок ${i+1}.</b> ${s}</li>`).join('')}</ol>`:'';
+  box.innerHTML=`<div class="progress"><span>Завдання ${TR.i+1} з ${TR.tasks.length}</span><span>рівень ${t.level}</span></div><div class="dots">${dots}</div>`+
+    taskHTML(t,'r',t.solved,'',`${steps}<div id="trFb">${t.fb}</div><div class="row-btns" id="trBtns"></div>`,TR.i+1);
+  bindTask(box,t,'r',t.solved,drawTR);
+  const B=$('trBtns');
+  B.insertAdjacentHTML('afterend',`<div class="row-btns"><button class="btn" id="trPrev" ${TR.i===0?'disabled':''}>← Назад</button><button class="btn" id="trFwd">${TR.i===TR.tasks.length-1?'Результат →':'Вперед →'}</button></div>`);
+  const goTo=j=>{TR.i=j;drawTR();window.scrollTo(0,0)};
+  $('trPrev').onclick=()=>{if(TR.i>0)goTo(TR.i-1)};$('trFwd').onclick=()=>goTo(TR.i+1);
+  box.querySelectorAll('.dots i').forEach((d,j)=>d.onclick=()=>goTo(j));
+  if(t.solved){B.innerHTML=`<button class="btn main" id="trNext">${TR.i===TR.tasks.length-1?'Результат':'Наступне завдання'}</button>`;$('trNext').onclick=()=>goTo(TR.i+1);return}
+  B.innerHTML=`<button class="btn main" id="trCheck">Перевірити</button>`+(t.hintN<t.steps.length?`<button class="btn hint" id="trHint">Крок ${t.hintN+1} з ${t.steps.length}</button>`:'')+
+    (t.wrong>=2||t.hintN>=t.steps.length?`<button class="btn" id="trShow">Показати відповідь</button>`:'');
+  $('trCheck').onclick=trCheck;
+  if($('trHint'))$('trHint').onclick=()=>{t.hintN++;drawTR()};
+  if($('trShow'))$('trShow').onclick=()=>{t.solved=t.shown=true;t.hintN=t.steps.length;answerShow(t);
+    t.fb=`<div class="fb info"><span class="ttl">Відповідь:</span>${t.sol}<br>Перепиши розв'язання в зошит — у тестуванні буде схоже завдання.</div>`;drawTR()};
+  t.onChange=()=>{$('trCheck').disabled=!ready(t)};$('trCheck').disabled=!ready(t)}
+function trCheck(){const t=TR.tasks[TR.i];if(t.solved||!ready(t))return;const r=judge(t);
+  if(t.inputs)t.marks=r.marks;
+  if(r.ok){t.solved=true;t.help=t.hintN>0;t.hintN=t.steps.length;
+    t.fb=`<div class="fb ok"><span class="ttl">${pick(['Чудово!','Правильно!','Так тримати!','Точно в ціль!'])}</span>${t.help?'Молодець, що розібрався з кроками.':'Звір своє розв\'язання в зошиті з кроками.'}</div>`}
+  else{t.wrong++;const empty=t.inputs&&t.vals.some((v,i)=>!t.inputs[i].mid&&v.trim()==='');
+    let msg=t.inputs?(empty?'Заповни всі клітинки.':'Перевір червоні клітинки.'):'Ця відповідь неправильна.';
+    if(t.hintN<t.steps.length){t.hintN++;msg+=` Подивись крок ${t.hintN}.`}
+    if(t.opts){t.wrongSel=t.sel;t.sel=null}
+    t.fb=`<div class="fb no"><span class="ttl">Ще не зовсім.</span>${msg}</div>`}
+  drawTR()}
+function drawTRend(){const n=TR.tasks.length,ok=TR.tasks.filter(t=>t.solved&&!t.shown&&!t.help).length,help=TR.tasks.filter(t=>t.help).length,sh=TR.tasks.filter(t=>t.shown).length;
+  $('tr').innerHTML=`<div class="final"><div class="big">${ok} / ${n}</div><p>самостійно${help?`, ще ${help} — з кроками`:''}${sh?`, ${sh} — з показаною відповіддю`:''}.</p>
+  <p>${ok>=10?'Блискуче! Можна переходити до тестування.':ok>=6?'Добре! Пройди ще одне тренування з новими числами або спробуй тестування.':'Перечитай Пояснення і пройди тренування ще раз: числа будуть нові.'}</p>
+  <div class="row-btns" style="justify-content:center"><button class="btn main" id="trAgain">Нове тренування</button><button class="btn" id="trBack">← Назад до завдань</button><button class="btn" id="trExam">До тестування</button></div></div>`;
+  $('trBack').onclick=()=>{TR.i=TR.tasks.length-1;drawTR();window.scrollTo(0,0)};
+  $('trAgain').onclick=()=>{trNew();window.scrollTo(0,0)};$('trExam').onclick=()=>openTab($('t-ex'))}
+trNew();
+
+/* ---------- 3. тестування ---------- */
+let EX=null,STUD={n:'',c:''};
+function exStart(){const u={};EX={tasks:EXPLAN.map(([y,p,lv],ix)=>{const t=make(y,(u[y]||[]).length?u[y]:TRV[y],p,lv);t.zosh=ix>=EXN-EXZ;(u[y]=u[y]||[]).push(t.v);return t}),i:0,done:false,t0:Date.now(),out:0,outS:0};drawEx()}
+function exIntro(){$('ex').innerHTML=`<ul class="rules"><li>20 завдань: рівень 1 — №1–8, рівень 2 — №9–14, рівень 3 — №15–20. Кожна правильна відповідь — 1 бал (з 20). Оцінка за 12-бальною шкалою: бали × 12 : 20 (наприклад, 15 правильних → 9).</li>
+  <li>📓 Завдання №15–20 розв'язуй <b>у зошиті</b> (номер, умова, розв'язання), а відповідь вводь у клітинки. У них можна спрощувати поступово, по рядках.</li>
+  <li>Після кожного завдання натисни «Відповісти»: одразу побачиш, чи правильно, а якщо ні — у чому помилка і як розв'язати. Змінити відповідь після цього не можна.</li>
+  <li>Не виходь з тренажера під час тестування (інші програми, вкладки): кожен вихід записується в результат для вчителя.</li></ul>
+  <div class="namebox"><label>Прізвище та ім'я<input id="exName" autocomplete="name" placeholder="Наприклад, Коваленко Марія"></label><label>Клас<input id="exClass" placeholder="8-А"></label></div>
+  <button class="btn main" id="exGo">Почати тестування</button><div id="exNameFb"></div>`;
+  try{$('exName').value=localStorage.getItem(KEY+'name')||'';$('exClass').value=localStorage.getItem(KEY+'class')||''}catch(e){}
+  $('exGo').onclick=()=>{const n=$('exName').value.trim(),c=$('exClass').value.trim();
+    if(!n){$('exNameFb').innerHTML='<div class="fb no">Впиши прізвище та ім\'я, щоб учитель знав, чий це результат.</div>';$('exName').focus();return}
+    STUD={n,c};try{localStorage.setItem(KEY+'name',n);localStorage.setItem(KEY+'class',c)}catch(e){}exStart();window.scrollTo(0,0)}}
+function exFbHTML(t){const r=judge(t),g=t.inputs?(r.ok?t.pts:(r.got>0&&t.pts>1?1:0)):(r.ok?t.pts:0);
+  const steps=`<ol class="steps">${t.steps.map((x,i)=>`<li><b>Крок ${i+1}.</b> ${x}</li>`).join('')}</ol>`;
+  if(r.ok)return `<div class="fb ok"><span class="ttl">Правильно! +${baly(g)}</span>${t.sol}</div>`;
+  let why;if(t.inputs){const bad=t.inputs.filter((x,i)=>!x.mid&&!r.marks[i]);why=t.vals.every((v,i)=>t.inputs[i].mid||v.trim()==='')?'Відповіді немає.':`Помилка: ${bad.map(x=>x.l).join(', ')} (позначено червоним).`}
+  else why=t.sel===null?'Відповіді немає.':`Твоя відповідь: ${t.opts[t.sel]}.`;
+  return `<div class="fb ${g?'info':'no'}"><span class="ttl">${g?'Частково правильно. +'+baly(g):'Неправильно.'}</span>${why}<br><b>Правильно:</b> ${t.sol}</div><p class="note" style="margin:10px 0 0"><b>Як розв'язати</b> (виправ у зошиті):</p>${steps}`}
+function drawEx(){if(EX.done)return drawExRes();const t=EX.tasks[EX.i],box=$('ex'),last=EX.i===EX.tasks.length-1,lk=!!t.chk;
+  box.innerHTML=`<div class="exbar"><div class="exdots">${EX.tasks.map((x,i)=>`<button data-j="${i}" class="${i===EX.i?'cur':x.chk?(judge(x).ok?'okd':'nod'):ready(x)?'ans':''}" aria-label="Завдання ${i+1}">${i+1}</button>`).join('')}</div></div>
+    <p class="lvhead">Рівень ${t.level}</p>`+
+    taskHTML(t,'e',lk,baly(t.pts),`${lk?exFbHTML(t):''}<div class="row-btns">${lk?'':'<button class="btn main" id="exChk">Відповісти</button>'}<button class="btn" id="exPrev" ${EX.i===0?'disabled':''}>← Назад</button>${!last?`<button class="btn${lk?' main':''}" id="exNext">Далі →</button>`:''}<button class="btn${last&&lk?' main':''}" id="exEnd">Здати роботу</button></div><div id="exFb"></div>`,EX.i+1);
+  bindTask(box,t,'e',lk,drawEx);
+  const go=j=>{EX.i=j;drawEx();window.scrollTo(0,0)};
+  if($('exChk')){t.onChange=()=>{$('exChk').disabled=!ready(t)};$('exChk').disabled=!ready(t);
+    $('exChk').onclick=()=>{if(!ready(t))return;t.chk=true;t.solved=true;if(t.inputs)t.marks=judge(t).marks;if(t.opts&&!judge(t).ok)t.wrongSel=t.sel;drawEx()}}
+  box.querySelectorAll('.exdots button').forEach(b=>b.onclick=()=>go(+b.dataset.j));
+  $('exPrev').onclick=()=>go(EX.i-1);if($('exNext'))$('exNext').onclick=()=>go(EX.i+1);
+  $('exEnd').onclick=()=>{const left=EX.tasks.filter(x=>!x.chk).length;
+    if(left&&!$('exSure')){$('exFb').innerHTML=`<div class="fb info"><span class="ttl">Без відповіді ${left} ${plural(left,'завдання','завдання','завдань')}.</span>Здати все одно?<div class="row-btns"><button class="btn main" id="exSure">Так, здати</button></div></div>`;
+      $('exSure').onclick=exFinish;$('exFb').scrollIntoView({behavior:'smooth',block:'nearest'});return}
+    exFinish()}}
+function exFinish(){let total=0;EX.tasks.forEach(t=>{const r=judge(t);
+    if(!t.chk){t.got=0;if(t.inputs)t.marks=r.marks}
+    else if(t.inputs){t.got=r.ok?t.pts:(r.got>0&&t.pts>1?1:0);t.marks=r.marks}else t.got=r.ok?t.pts:0;
+    t.res=t.got===t.pts?'ok':t.got?'part':'no';total+=t.got});
+  EX.score=total;EX.done=true;EX.min=Math.max(1,Math.round((Date.now()-EX.t0)/60000));
+  EX.mail=location.protocol==='file:'?'local':(SHEET_URL||TEACHER_EMAIL)?'sending':'off';drawExRes();window.scrollTo(0,0);if(SHEET_URL)sheetRes();else mailRes()}
+/* перевірка на вихід з тренажера під час тестування */
+const outTxt=()=>EX.out?`${EX.out} ${plural(EX.out,'раз','рази','разів')}, разом ${EX.outS} с`:'немає';
+let outAt=0;
+function exActive(){return EX&&!EX.done&&!$('p-ex').hidden}
+function goneOut(){if(!exActive()||outAt)return;outAt=Date.now()}
+function backIn(){if(!outAt)return;const sec=Math.max(1,Math.round((Date.now()-outAt)/1000));outAt=0;if(!EX||EX.done)return;EX.out++;EX.outS+=sec;
+  const w=$('outWarn');if(w)w.remove();$('ex').insertAdjacentHTML('afterbegin',`<div class="fb no" id="outWarn"><span class="ttl">Ти виходив(-ла) з тренажера: ${outTxt()}.</span>Під час тестування не відкривай інші програми й вкладки. Учитель побачить кількість виходів у результаті.</div>`);
+  $('ex').scrollIntoView({block:'start'})}
+document.addEventListener('visibilitychange',()=>{document.hidden?goneOut():backIn()});
+window.addEventListener('blur',goneOut);window.addEventListener('focus',backIn);
+window.addEventListener('beforeunload',e=>{if(exActive()){e.preventDefault();e.returnValue=''}});
+/* результат у Google Таблицю (окремий аркуш = назва тренажера) + копія на пошту робить скрипт таблиці */
+async function sheetRes(){if(EX.mail!=='sending')return;const s=EX.score,grade=gradeOf(s),bad=badList(),ua=navigator.userAgent,who=STUD.n+(STUD.c?', '+STUD.c:'');
+  let names=[],tries=[];try{names=JSON.parse(localStorage.getItem(KEY+'names')||'[]');tries=JSON.parse(localStorage.getItem(KEY+'tries')||'[]')}catch(e){}
+  const others=names.filter(x=>x.toLowerCase()!==STUD.n.toLowerCase()),prev=tries.length?tries.map(x=>`${x.d} ${x.n}: ${x.s} з ${EXN}`).join('; '):'немає';
+  try{if(!names.some(x=>x.toLowerCase()===STUD.n.toLowerCase()))names.push(STUD.n);tries.push({d:new Date().toLocaleString('uk-UA'),n:STUD.n,s});
+    localStorage.setItem(KEY+'names',JSON.stringify(names.slice(-20)));localStorage.setItem(KEY+'tries',JSON.stringify(tries.slice(-10)))}catch(e){}
+  let ip='';try{const c=new AbortController(),tm=setTimeout(()=>c.abort(),3000);ip=(await (await fetch('https://api.ipify.org?format=json',{signal:c.signal})).json()).ip||'';clearTimeout(tm)}catch(e){}
+  const dev=(/Mobi|Android|iPhone|iPad/i.test(ua)?'Телефон/планшет':"Комп'ютер")+' · '+((ua.match(/Android [\d.]+|iPhone OS [\d_]+|iPad; CPU OS [\d_]+|Windows NT [\d.]+|Mac OS X [\d_]+|CrOS|Linux/)||['?'])[0])+' · '+((ua.match(/(Edg|OPR|SamsungBrowser|Firefox|Chrome)\/[\d.]+/)||ua.match(/Version\/[\d.]+.*Safari/)||['?'])[0]);
+  const data={'Учень':who,'Оцінка':`${grade} з 12`,'Бали (з 15)':`${s} з ${EXN}`,'Час виконання':`${EX.min} хв; виходи з тренажера: ${outTxt()}`,
+    'Завдання':EX.tasks.map((t,i)=>`№${i+1} ${TYP[t.type]} ${t.got}/${t.pts}`).join('; '),'Пристрій':dev,'Інші імена на цьому пристрої':others.join(', ')||'немає',
+    'Попередні спроби на пристрої':prev,'IP-адреса':ip,'Помилки':bad.length?bad.join('; '):'немає','Виходи з тренажера':outTxt()};
+  try{const r=await fetch(SHEET_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:SHEET_TOKEN,sheet:TITLE,test:`${TITLE}, 8 клас`,data})});
+    const j=await r.json().catch(()=>({}));EX.mail=j.ok?'ok':'fail'}
+  catch(e){EX.mail='fail'}
+  if(EX.mail==='fail'&&TEACHER_EMAIL){EX.mail='sending';return mailRes()}
+  if($('mailSt'))$('mailSt').innerHTML=mailStHTML()}
+function revLine(t){if(t.res==='ok')return 'Правильно: '+t.sol;
+  let mine;if(t.inputs)mine=t.vals.every((v,i)=>t.inputs[i].mid||v.trim()==='')?'—':MX(fillT(t.tpl,i=>`<span class="tv">${esc(t.vals[i].trim())||'?'}</span>`));
+  else mine=t.sel===null?'—':t.opts[t.sel];
+  return `Твоя відповідь: ${mine}<br>Правильно: ${t.sol}`}
+const gradeOf=s=>Math.max(1,Math.round(s*12/EXN));
+function drawExRes(){const s=EX.score,grade=gradeOf(s);
+  const msg=grade>=10?'Тему засвоєно! Так тримати.':grade>=7?'Добрий результат. Потренуй завдання, де були помилки.':grade>=4?'Є над чим попрацювати: повтори Пояснення і пройди Тренування.':'Почни з Пояснення, а потім пройди Тренування з кроками.';
+  $('ex').innerHTML=`<div class="final">${STUD.n?`<p><b>${esc(STUD.n)}${STUD.c?', '+esc(STUD.c):''}</b></p>`:''}<div class="big">${s} / ${EXN}</div><p><b>Оцінка: ${grade} ${plural(grade,'бал','бали','балів')} з 12</b> · час ${EX.min} хв</p>${EX.out?`<p class="outw">Виходи з тренажера під час тесту: ${outTxt()}</p>`:''}<p>${msg}</p>
+  <p class="note">📓 Виправ помилки в зошиті за розбором нижче.</p>
+  <div class="row-btns" style="justify-content:center"><button class="btn main" id="exSend">Надіслати результат учителю</button><button class="btn" id="exAgain">Нове тестування</button></div>
+  <div id="mailSt">${mailStHTML()}</div></div>
+  <h3>Розбір</h3><div class="review">${EX.tasks.map((t,i)=>`<div class="${t.res}"><b>${i+1}. ${TYP[t.type]}: ${t.got} з ${baly(t.pts)}</b>${MX(t.ex)}<br>${revLine(t)}</div>`).join('')}</div>`;
+  $('exAgain').onclick=exIntro;$('exSend').onclick=()=>shareRes(s,grade)}
+function mailStHTML(){const m=EX.mail;
+  if(m==='sending')return '<p class="note">Надсилаю результат учителю…</p>';
+  if(m==='ok')return '<div class="fb ok"><span class="ttl">Результат автоматично надіслано вчителю.</span>Кнопкою вище можна ще й переслати його в месенджер.</div>';
+  if(m==='local')return '<div class="fb info"><span class="ttl">Тренажер відкрито як файл, тому автоматично результат не надсилається.</span>Він надсилається сам, коли тренажер відкрито за посиланням з інтернету. Зараз натисни «Надіслати результат учителю» і перешли його в Viber чи Telegram.</div>';
+  if(m==='activate')return '<div class="fb info"><span class="ttl">Пошту вчителя ще не активовано.</span>На неї надіслано лист з кнопкою «Activate Form». Цей результат перешли кнопкою вище.</div>';
+  if(m==='fail')return '<div class="fb no"><span class="ttl">Не вдалося надіслати автоматично.</span>Натисни «Надіслати результат учителю» і перешли його в Viber чи Telegram.</div>';
+  return '<p class="note">Кнопка відкриє Viber, Telegram чи інший месенджер з готовим повідомленням. Обери чат учителя і надішли.</p>'}
+const badList=()=>EX.tasks.map((t,i)=>t.res!=='ok'?`№${i+1} ${TYP[t.type]} (${t.got}/${t.pts})`:'').filter(Boolean);
+async function mailRes(){if(EX.mail!=='sending')return;const s=EX.score,grade=gradeOf(s),bad=badList();
+  try{const r=await fetch('https://formsubmit.co/ajax/'+encodeURIComponent(TEACHER_EMAIL),{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
+      body:JSON.stringify({_subject:`${TITLE}: ${STUD.n}${STUD.c?', '+STUD.c:''}, оцінка ${grade}`,_template:'table',_captcha:'false',
+        'Тема':`${TITLE}, тестування, 8 клас`,'Учень':STUD.n,'Клас':STUD.c||'—','Бали':`${s} з ${EXN}`,'Оцінка':`${grade} з 12`,'Помилки':bad.length?bad.join('; '):'немає','Час':`${EX.min} хв`,'Виходи з тренажера':outTxt(),'Дата':new Date().toLocaleString('uk-UA')})});
+    const j=await r.json().catch(()=>({}));EX.mail=(r.ok&&String(j.success)!=='false')?'ok':/activat/i.test(j.message||'')?'activate':'fail'}
+  catch(e){EX.mail='fail'}
+  if($('mailSt'))$('mailSt').innerHTML=mailStHTML()}
+function resText(s,grade){const d=new Date(),pad=n=>String(n).padStart(2,'0'),bad=badList();
+  return `Тестування «${TITLE}», 8 клас\nУчень: ${STUD.n||'—'}${STUD.c?', '+STUD.c:''}\nРезультат: ${s} з ${EXN} балів, оцінка ${grade} з 12\n`+
+    (bad.length?`Помилки: ${bad.join('; ')}\n`:'Без помилок!\n')+`Виходи з тренажера: ${outTxt()}\nЧас: ${EX.min} хв, ${pad(d.getDate())}.${pad(d.getMonth()+1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`}
+async function shareRes(s,grade){const text=resText(s,grade);
+  if(navigator.share){try{await navigator.share({title:'Результат тестування',text});return}catch(e){if(e&&e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(text);toast('Результат скопійовано. Встав його в чат учителя.')}
+  catch(e){window.prompt('Скопіюй цей текст і надішли вчителю:',text)}}
+exIntro();
+try{const s=localStorage.getItem(KEY+'tab');if(s&&$(s))openTab($(s))}catch(e){}
+</script>
+</body>
+</html>
